@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoV Draft Pro — RPL / AIC Esports Ban-Pick Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ==================== TOP CONTROL BAR ==================== -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-emblem">
+          <svg viewBox="0 0 32 32" fill="none">
+            <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" stroke="#f5b841" stroke-width="2" fill="rgba(245,184,65,0.12)"/>
+            <path d="M10 21 L16 8 L22 21 L16 17.5 Z" fill="#f5b841"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">ROV DRAFT <span class="gold">PRO</span></span>
+          <span class="brand-sub">RPL / AIC BAN-PICK STUDIO</span>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="ctrl-group">
+          <label class="ctrl-label">รูปแบบ</label>
+          <select id="selFormat" class="ctrl-select" title="รูปแบบการดราฟ">
+            <option value="RPL4">RPL / AIC (4 แบน)</option>
+            <option value="RANK3">Ranked (3 แบน)</option>
+            <option value="FREE">Free Sandbox (อิสระ)</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group">
+          <label class="ctrl-label">ซีรีส์</label>
+          <select id="selSeries" class="ctrl-select" title="รูปแบบการแข่งขัน">
+            <option value="BO1">Bo1</option>
+            <option value="BO3">Bo3</option>
+            <option value="BO5" selected>Bo5</option>
+            <option value="BO7">Bo7 (Global G7 Reset)</option>
+          </select>
+        </div>
+
+        <button id="btnGlobalBP" class="pill-toggle active" title="เปิด/ปิด โหมด Global Ban-Pick (ห้ามทีมเดิมใช้ฮีโร่ซ้ำข้ามเกม)">
+          <span class="dot"></span> Global BP
+        </button>
+
+        <button id="btnBlindMode" class="pill-toggle blind-toggle" title="โหมดซ้อมจริง: ซ่อนคำใบ้ AI & แถบ Eval ระหว่างดราฟ แล้วค่อยเฉลยพร้อมตรวจดราฟแบบ Chess.com ตอนจบ!">
+          <span class="dot"></span> ⚔️ ซ้อมจริง
+        </button>
+
+        <div class="ctrl-group meta-ctrl">
+          <label class="ctrl-label">เมต้า</label>
+          <select id="selMetaProfile" class="ctrl-select" title="เลือกฐานข้อมูลสถิติและเมต้า Liquipedia ทุกประเทศ (11 ลีก · 2,203 เกม)">
+            <option value="COMBINED" selected>Global 11 ลีก (2,203g)</option>
+            <option value="AIC26">🌐 AIC 2026 (Live)</option>
+            <option value="RPL26W">🇹🇭 RPL 2026W (TH)</option>
+            <option value="AOG26W">🇻🇳 AOG 2026W (VN)</option>
+            <option value="GCS26S">🇹🇼 GCS 2026S (TW)</option>
+            <option value="APL26">🌐 APL 2026 (Int'l)</option>
+            <option value="RPL26S">🇹🇭 RPL 2026S (TH)</option>
+            <option value="AOG26S">🇻🇳 AOG 2026S (VN)</option>
+            <option value="GCS26P">🇹🇼 GCS 2026P (TW)</option>
+            <option value="AIC25">🌐 AIC 2025 (Int'l)</option>
+            <option value="APL25">🌐 APL 2025 (Int'l)</option>
+            <option value="ASL24S">🇮🇩 ASL Indonesia (ID)</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group">
+          <label class="ctrl-label">โหมด</label>
+          <select id="selPlayMode" class="ctrl-select" title="เลือกเล่นคนเดียวหรือดราฟแข่งกับ AI โค้ช">
+            <option value="SOLO">โค้ชคุม 2 ฝั่ง</option>
+            <option value="VS_AI_RED">น้ำเงิน vs AI โปร</option>
+            <option value="VS_AI_BLUE">แดง vs AI โปร</option>
+            <option value="AI_VS_AI">AI vs AI (เดโม)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnUndo" class="icon-btn" title="ย้อนกลับ (Ctrl+Z)">↶</button>
+        <button id="btnRedo" class="icon-btn" title="ทำซ้ำ (Ctrl+Y)">↷</button>
+        <button id="btnSwapSides" class="act-btn" title="สลับฝั่ง Blue / Red">⇄ สลับฝั่ง</button>
+        <button id="btnResetGame" class="act-btn danger" title="รีเซ็ตดราฟเกมนี้">↻ รีเซ็ต</button>
+        <button id="btnExportPNG" class="act-btn gold-btn" title="บันทึกรูปภาพสรุปดราฟ 1920×1080 PNG">📸 PNG</button>
+        <button id="btnShare" class="act-btn" title="คัดลอกลิงก์แชร์ดราฟนี้">🔗 แชร์</button>
+        <button id="btnStreamMode" class="icon-btn" title="โหมดสตรีม / OBS Broadcast (ซ่อนแผงโค้ช)">📺</button>
+        <button id="btnMute" class="icon-btn" title="เปิด/ปิดเสียงเอฟเฟกต์ (M)">🔊</button>
+      </div>
+    </header>
+
+    <!-- ==================== BROADCAST SCOREBOARD & BANS ==================== -->
+    <section class="broadcast-header">
+      <!-- Series Game Tabs -->
+      <div class="series-strip">
+        <div id="gameTabs" class="game-tabs"></div>
+        <div id="game7Banner" class="game7-banner hidden">⚡ GAME 7 FINAL — ALL HEROES UNLOCKED (GLOBAL RESET)</div>
+        <div class="win-prob-mini" id="winProbWrap">
+          <span id="evalBadgeMini" class="eval-badge-mini">0.00</span>
+          <span id="probBlueTxt" class="prob-num blue">50%</span>
+          <div class="prob-bar">
+            <div id="probBlueFill" class="prob-fill-blue" style="width:50%"></div>
+          </div>
+          <span id="probRedTxt" class="prob-num red">50%</span>
+        </div>
+      </div>
+
+      <!-- Main Matchup Banner -->
+      <div class="matchup-bar">
+        <!-- BLUE SIDE HEADER -->
+        <div class="team-banner blue">
+          <div class="team-meta">
+            <div class="team-ident">
+              <span id="blueSideLabel" class="team-side-label blue">Blue Side</span>
+              <button id="btnBlueWin" class="win-crown-btn" title="กดเพื่อบันทึกว่า Blue Side ชนะเกมนี้">🏆 ชนะ</button>
+            </div>
+            <div class="bans-row" id="blueBans"></div>
+          </div>
+          <div class="team-score blue" id="blueScore">0</div>
+        </div>
+
+        <!-- CENTER PHASE & TIMER HUD -->
+        <div class="phase-hud" id="phaseHud">
+          <div class="phase-title" id="phaseTitle">BAN PHASE 1</div>
+          <div class="phase-sub" id="phaseSub">BLUE SIDE BANNING</div>
+          <div class="timer-row">
+            <button id="btnTimerToggle" class="timer-ctrl" title="หยุด/เริ่มเวลา (Space)">⏸</button>
+            <div class="timer-clock" id="timerClock">45</div>
+            <button id="btnTimerCycle" class="timer-ctrl" title="เปลี่ยนเวลาต่อเทิร์น (30/45/60/∞)">45s</button>
+          </div>
+          <div class="timer-track">
+            <div id="timerBar" class="timer-bar" style="width:100%"></div>
+          </div>
+        </div>
+
+        <!-- RED SIDE HEADER -->
+        <div class="team-banner red">
+          <div class="team-score red" id="redScore">0</div>
+          <div class="team-meta">
+            <div class="team-ident red-align">
+              <button id="btnRedWin" class="win-crown-btn" title="กดเพื่อบันทึกว่า Red Side ชนะเกมนี้">🏆 ชนะ</button>
+              <span id="redSideLabel" class="team-side-label red">Red Side</span>
+            </div>
+            <div class="bans-row red-align" id="redBans"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MAIN 3-COLUMN ARENA ==================== -->
+    <main class="draft-arena">
+      <!-- LEFT: BLUE TEAM PICKS -->
+      <aside class="team-column blue">
+        <div class="col-head blue">
+          <span class="col-side-label">BLUE • FIRST PICK</span>
+          <span class="col-hint">คลิกเลน / ⇄ สลับ</span>
+        </div>
+        <div id="bluePicks" class="picks-list"></div>
+        <div id="blueCompFooter" class="comp-mini-footer"></div>
+      </aside>
+
+      <!-- CENTER: HERO POOL / AI ANALYTICS / PRO STATS / GLOBAL BP -->
+      <section class="center-stage">
+        <div class="center-tabs">
+          <button class="center-tab active" data-tab="pool">🎯 ฮีโร่ <span id="heroCountBadge" class="badge">127</span></button>
+          <button class="center-tab" data-tab="analytics">📊 วิเคราะห์ AI</button>
+          <button class="center-tab" data-tab="prostats">📈 สถิติโปร 2026</button>
+          <button class="center-tab" data-tab="global">🌐 Global BP</button>
+          <button class="center-tab" data-tab="coach">🧠 สอน AI</button>
+          <button class="center-tab" data-tab="llm">🤖 LLM Brain</button>
+        </div>
+
+        <!-- TAB 1: HERO POOL -->
+        <div id="tabPool" class="tab-pane active">
+          <!-- AI Coach Smart Suggestion Strip + Live Grandmaster Engine HUD + Mind-Game Reader -->
+          <div id="aiCoachStrip" class="ai-coach-strip">
+            <div class="ai-strip-head">
+              <span class="ai-badge" id="aiMetaBadge">🧠 GRANDMASTER AI (ZERO-TIER)</span>
+              <button type="button" id="btnLlmQuickPill" class="filter-pill" style="padding:1px 7px;font-size:10px;border-color:rgba(168,85,247,0.5);color:#d8b4fe" title="เปิดแท็บตั้งค่า WebGPU LLM ให้ช่วย Stockfish คิด">🤖 LLM: OFF</button>
+              <span id="aiTurnPrompt" class="ai-prompt">กำลังวิเคราะห์สกิลและแผนการเล่น:</span>
+              <select id="selAIStyle" class="sort-select" style="margin-left:auto;padding:2px 6px;font-size:10.5px;max-width:170px" title="เลือกแนวทางดราฟต์ของ AI จากทีมโปรทุกประเทศ (สุ่มหรือเลือกซ้อมเจอทีมเฉพาะ)">
+                <option value="RANDOM" selected>🎲 สุ่มสไตล์โปรทุกลีก</option>
+                <option value="RPL">🇹🇭 RPL (คุมเกม/Frontline)</option>
+                <option value="FS_SKIRMISH">🔥 FS/eA (บุกป่าเดือด)</option>
+                <option value="BAC_TF">⚡ RPL Multi-Angle (ไฟต์หลายมุม)</option>
+                <option value="AOG">🇻🇳 AOG (SGP/FL/FPT)</option>
+                <option value="GCS">🇹🇼 GCS (FW/DCG มาโคร)</option>
+                <option value="HKA_COUNTER">🛡️ HKA/HD (รับสวน/เซฟ)</option>
+                <option value="ASL">🇮🇩 ASL (Kagendra ลอบฆ่า)</option>
+                <option value="TEAMFIGHT">⚔️ เน้นทีมไฟต์ 5v5</option>
+                <option value="MACRO">🗺️ เน้นมาโคร/แยกดัน</option>
+                <option value="POKE">🎯 เน้นโป๊กคุมโซน</option>
+                <option value="DIVE">🗡️ เน้นโถมล้วงต้นเกม</option>
+              </select>
+              <span id="aiPoolAlert" class="ai-pool-alert hidden"></span>
+            </div>
+            <div id="sfTelemetry" class="sf-telemetry">
+              <span class="sf-chip" id="sfDepthChip">AB D1/6</span>
+              <span class="sf-chip" id="sfNodesChip">0 futures</span>
+              <span class="sf-chip sf-eval" id="sfEvalChip">EVAL 0.00</span>
+              <span class="sf-pv" id="sfPvLine">กำลังจำลองเส้นทางอนาคต...</span>
+              <button id="btnStopThink" class="sf-stop-btn hidden" title="หยุดคิดและให้ AI ลงตัวที่ดีที่สุดตอนนี้เลย">⚡ ลงตัวเลย</button>
+            </div>
+            <div class="sf-progress-track"><div id="sfProgressBar" class="sf-progress-fill" style="width:0%"></div></div>
+            <div id="mindGameBar" class="mindgame-bar hidden"></div>
+            <div id="aiRecList" class="ai-rec-list"></div>
+            <div id="sfMultiPvBar" class="sf-multipv-bar hidden"></div>
+          </div>
+
+          <!-- Search, Sort & Lane/Mechanic Filters (Zero Tiers!) -->
+          <div class="pool-toolbar">
+            <div class="search-sort-row">
+              <div class="search-wrap">
+                <span class="search-icon">🔍</span>
+                <input id="heroSearch" type="text" class="search-input" placeholder="ค้นหาฮีโร่หรือสกิล (เช่น ฟลอ, รีอัลติ, ล็อกตาย, กัน AD, Goverra)..." autocomplete="off" />
+                <button id="btnClearSearch" class="clear-search hidden" title="ล้างคำค้นหา">✕</button>
+              </div>
+              <select id="selSortBy" class="sort-select" title="เรียงลำดับฮีโร่">
+                <option value="kit" selected>เรียง: จุดเด่นสกิล (Kit)</option>
+                <option value="name">เรียง: A–Z</option>
+                <option value="presence">อ้างอิง: P+B% โปร</option>
+                <option value="winRate">อ้างอิง: Win% โปร</option>
+              </select>
+            </div>
+            <div id="laneFilters" class="lane-filters">
+              <button class="filter-pill active" data-filter="ALL">ทั้งหมด</button>
+              <button class="filter-pill" data-filter="DSL">DSL</button>
+              <button class="filter-pill" data-filter="JGL">ป่า</button>
+              <button class="filter-pill" data-filter="MID">กลาง</button>
+              <button class="filter-pill" data-filter="ADL">แครี่</button>
+              <button class="filter-pill" data-filter="SUP">โรม</button>
+              <button class="filter-pill meta-pill" data-filter="FLEX">🔀 Flex</button>
+              <button class="filter-pill meta-pill" data-filter="LOCK">🔒 กันล้วง</button>
+              <button class="filter-pill avail-pill" data-filter="AVAIL">พร้อมใช้</button>
+            </div>
+          </div>
+
+          <!-- Hero Grid -->
+          <div id="heroGrid" class="hero-grid"></div>
+
+          <!-- Lock-In Action Footer -->
+          <div class="lockin-bar" id="lockinBar">
+            <div id="stagedPreview" class="staged-preview">
+              <div class="staged-empty">เลือกฮีโร่จากด้านบน (ดับเบิลคลิก หรือกด Enter เพื่อยืนยัน)</div>
+            </div>
+            <div class="lockin-actions">
+              <button id="btnInspectHero" class="inspect-btn hidden" title="ดูข้อมูลเชิงลึก / อัปโหลดรูปฮีโร่">ℹ ข้อมูล</button>
+              <button id="btnRandomPick" class="random-btn" title="สุ่มฮีโร่ที่พร้อมใช้">🎲 สุ่ม</button>
+              <button id="btnLockIn" class="lockin-btn" disabled>LOCK IN</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: AI COMPOSITION ANALYTICS -->
+        <div id="tabAnalytics" class="tab-pane">
+          <div id="analyticsContent" class="analytics-scroll"></div>
+        </div>
+
+        <!-- TAB 3: PRO 2026 TOURNAMENT STATISTICS -->
+        <div id="tabProStats" class="tab-pane">
+          <div id="proStatsContent" class="analytics-scroll"></div>
+        </div>
+
+        <!-- TAB 4: GLOBAL BAN-PICK SERIES HISTORY -->
+        <div id="tabGlobal" class="tab-pane">
+          <div id="globalContent" class="global-scroll"></div>
+        </div>
+
+        <!-- TAB 5: TRAINABLE COACH BRAIN ("สอน AI / ป้อนความรู้โค้ช") -->
+        <div id="tabCoach" class="tab-pane">
+          <div id="coachContent" class="analytics-scroll"></div>
+        </div>
+
+        <!-- TAB 6: HYBRID STOCKFISH x WEBLLM (WEBGPU) BRAIN & LIVE COACH CHAT -->
+        <div id="tabLLM" class="tab-pane">
+          <div id="llmContent" class="analytics-scroll"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT: RED TEAM PICKS -->
+      <aside class="team-column red">
+        <div class="col-head red">
+          <span class="col-hint">คลิกเลน / ⇄ สลับ</span>
+          <span class="col-side-label">RED • COUNTER PICK</span>
+        </div>
+        <div id="redPicks" class="picks-list"></div>
+        <div id="redCompFooter" class="comp-mini-footer"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ==================== HERO DETAIL / CUSTOM IMAGE MODAL ==================== -->
+  <div id="heroModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <button id="btnCloseModal" class="modal-close">✕</button>
+      <div id="heroModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Scripts (Classic deferred scripts -> 100% file:// and http:// compatible!) -->
+  <script defer src="data/heroes.js"></script>
+  <script defer src="data/hero-kits.js"></script>
+  <script defer src="data/matchups-and-comps.js"></script>
+  <script defer src="js/coach-brain.js"></script>
+  <script defer src="data/hero-images.js"></script>
+  <script defer src="data/pro-stats-2026.js"></script>
+  <script defer src="js/hero-art.js"></script>
+  <script defer src="js/audio-sfx.js"></script>
+  <script defer src="js/draft-engine.js"></script>
+  <script defer src="js/conditional-rules.js"></script>
+  <script defer src="js/mindgame-engine.js"></script>
+  <script defer src="js/combat-simulator.js"></script>
+  <script defer src="data/neural-model-weights.js"></script>
+  <script defer src="js/neural-model.js"></script>
+  <script defer src="js/scouting-series.js"></script>
+  <script defer src="js/stockfish-engine.js"></script>
+  <script defer src="js/llm-brain.js"></script>
+  <script defer src="js/ai-advisor.js"></script>
+  <script defer src="js/selfplay-arena.js"></script>
+  <script defer src="js/export-canvas.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
